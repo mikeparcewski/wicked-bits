@@ -13,7 +13,7 @@
   },
   "dependencies": {
     "astro": "^7.3.2",
-    "wicked-web": "github:mikeparcewski/wicked-web#e389aba500328c380c051f7aff476079b5d5b4f5"
+    "wicked-web": "github:mikeparcewski/wicked-web#0244b32e5581be2c2f62d9e5b9a6c73c4181e3b7"
   },
   "devDependencies": {
     "playwright": "1.64.0"
