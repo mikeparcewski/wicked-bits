@@ -1,6 +1,6 @@
 # wicked bits
 
-Interactive pieces and media from Wicked Agile, at **https://bits.wickedagile.com/**
+Interactive experiments by Mike Parcewski, alongside Wicked Labs at his personal home, Wicked Agile. Published at **https://bits.wickedagile.com/**
 (see [the domain](#the-domain)).
 
 | Bit | Kind | Path |
