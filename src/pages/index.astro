@@ -4,8 +4,8 @@
  * (src/data/bits.js). Each bit is served as-is from its folder under public/.
  */
 import Base from 'wicked-web/layouts/Base.astro';
-import Topbar from 'wicked-web/components/Topbar.astro';
-import Footer from 'wicked-web/components/Footer.astro';
+import Topbar from '../components/BitsTopbar.astro';
+import Footer from '../components/BitsFooter.astro';
 import { BITS } from '../data/bits.js';
 
 const REPO = 'https://github.com/mikeparcewski/wicked-bits';
@@ -14,15 +14,16 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 ---
 
 <Base
-  title="wicked bits: interactive pieces and media from Wicked Agile"
-  description="Interactive pieces and media from Wicked Agile, one bit at a time."
+  title="Wicked Bits: interactive experiments by Mike Parcewski"
+  description="Interactive experiments by Mike Parcewski. Ideas to explore, play with, and occasionally break on purpose."
   favicon={`${base}favicon.svg`}
 >
-  <!-- the family path "Wicked Agile / labs / wicked-bits"; the last crumb is this site's home -->
+  <!-- the family path "Wicked Agile / wicked-bits"; the last crumb is this site's home -->
   <Topbar pkg="wicked-bits" repo={REPO} />
   <main class="wrap bits">
     <h1 class="bits-title">wicked bits</h1>
-    <p class="bits-intro">Interactive pieces and media from Wicked Agile, one bit at a time.</p>
+    <p class="bits-intro">Interactive experiments by Mike Parcewski. Ideas to explore, play with, and occasionally break on purpose.</p>
+    <p class="bits-parent">One of my experiments, alongside <a href="https://wickedlabs.ai/">Wicked Labs</a>. Find my writing and the rest at <a href="https://wickedagile.com/">Wicked Agile</a>.</p>
     <ul class="bits-list">
       {BITS.map((b) => (
         <li>
@@ -54,6 +55,8 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
   }
   .bits-title { font-size: var(--text-display); font-weight: var(--weight-strong); letter-spacing: var(--tracking-title); line-height: 1.1; color: var(--ink); }
   .bits-intro { margin-top: 14px; font-size: var(--text-lead); color: var(--muted); max-width: 60ch; }
+  .bits-parent { margin-top:16px; max-width:65ch; color:var(--muted); }
+  .bits-parent a { color:var(--ink); text-underline-offset:4px; }
   .bits-list { list-style: none; margin-top: 40px; display: grid; gap: 16px; max-width: 720px; }
   .bit { display: grid; gap: 6px; padding: 22px 24px; border: 1px solid var(--hairline-strong); border-radius: 12px; background: var(--surface); color: var(--ink); text-decoration: none; transition: border-color .22s var(--ease); }
   .bit:hover { border-color: var(--accent); }

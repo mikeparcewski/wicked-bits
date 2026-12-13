@@ -135,7 +135,7 @@ test('a CNAME ships exactly when the site sits at a domain root (BASE "/")', () 
 // (#projectsBtn / #projectsMenu) is gone, and the theme is stored under 'wa-theme-v3'.
 // On the old pin (cecfe2e) the header had no Breadcrumb path and still carried the menu.
 const attr = (attrs, name) => attrs.match(new RegExp(String.raw`\b${name}="([^"]*)"`))?.[1] ?? null;
-test('the header is the family path Wicked Agile / labs / wicked-bits, and the flask links the lab', () => {
+test('the header is the family path Wicked Agile / wicked-bits, and the flask links the lab', () => {
   const page = html();
   const header = page.match(/<header class="topbar">([\s\S]*?)<\/header>/);
   assert.ok(header, 'the index carries the family header');
@@ -145,13 +145,13 @@ test('the header is the family path Wicked Agile / labs / wicked-bits, and the f
     href: attr(attrs, 'href'), label: attr(attrs, 'aria-label'), current: attr(attrs, 'aria-current'),
     text: inner.replace(/<[^>]*>/g, '').trim(),
   }));
-  assert.equal(links.length, 3, 'three links');
+  assert.equal(links.length, 2, 'Bits links directly to its personal parent');
   assert.deepEqual([links[0].href, links[0].label], ['https://wickedagile.com/', 'Wicked Agile']);
-  assert.deepEqual([links[1].href, links[1].text], ['https://wickedlabs.ai/', 'labs']);
+  assert.ok(!links.some(l => l.href === 'https://wickedlabs.ai/'), 'Labs is not a parent breadcrumb');
   // the last crumb is this site's home, and on the index it is the current page. The Topbar links '/'
   // because wicked-web's family manifest lists no wicked-bits site (its not-in-manifest fallback);
   // if the manifest gains one, this crumb takes that href and this check needs the new address.
-  assert.deepEqual([links[2].href, links[2].text, links[2].current], [BASE, 'wicked-bits', 'page']);
+  assert.deepEqual([links[1].href, links[1].text, links[1].current], [BASE, 'wicked-bits', 'page']);
   const flask = [...header[1].matchAll(/<a\b([^>]*)>/g)].map(([, a]) => a).filter((a) => attr(a, 'aria-label') === 'Wicked Labs');
   assert.deepEqual(flask.map((a) => attr(a, 'href')), ['https://wickedlabs.ai/'], 'one flask, linking the lab');
   assert.doesNotMatch(page, /id="projects(Btn|Menu)"/, 'the Experiments menu is gone');

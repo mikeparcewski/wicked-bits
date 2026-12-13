@@ -61,7 +61,7 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
 }
 
 // The family header (wicked-web bc5ca29 on), the way the product sites test theirs: the path
-// "Wicked Agile / labs / wicked-bits" is whole and on screen, the flask (on a phone, the menu's
+// "Wicked Agile / wicked-bits" is whole and on screen, the flask (on a phone, the menu's
 // first row) links the lab, and the theme is Wicked Dark until a click stores 'wa-theme-v3'.
 test('the header path is whole on screen and the flask links the lab (1440x900)', async () => {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
@@ -70,14 +70,14 @@ test('the header path is whole on screen and the flask links the lab (1440x900)'
     await page.evaluate(() => document.fonts.ready);
     const path = page.locator('.topbar').getByRole('navigation', { name: 'Breadcrumb' });
     const links = path.getByRole('link');
-    assert.equal(await links.count(), 3);
+    assert.equal(await links.count(), 2);
     assert.equal(await links.nth(0).getAttribute('aria-label'), 'Wicked Agile');
     for (const l of await links.all()) {
       assert.ok(await l.isVisible(), `${await l.textContent()} is visible`);
       const r = await l.boundingBox();
       assert.ok(r.x >= 0 && r.x + r.width <= 1440 && r.y >= 0, 'in the window');
     }
-    for (const name of ['labs', 'wicked-bits']) {
+    for (const name of ['wicked-bits']) {
       const l = path.getByRole('link', { name, exact: true });
       assert.ok(await l.evaluate((el) => el.scrollWidth <= el.clientWidth + 1), `${name} is whole`);
     }
@@ -90,13 +90,13 @@ test('the header path is whole on screen and the flask links the lab (1440x900)'
   }
 });
 
-test('on a phone the path keeps "labs / wicked-bits" whole and the menu leads with Wicked Labs (390x844)', async () => {
+test('on a phone the path keeps "wicked-bits" whole and the menu leads with Wicked Labs (390x844)', async () => {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   try {
     await page.goto(`${origin}${BASE}`, { waitUntil: 'load' });
     await page.evaluate(() => document.fonts.ready);
     const path = page.locator('.topbar').getByRole('navigation', { name: 'Breadcrumb' });
-    for (const name of ['labs', 'wicked-bits']) {
+    for (const name of ['wicked-bits']) {
       const l = path.getByRole('link', { name, exact: true });
       assert.ok(await l.isVisible(), `${name} is visible`);
       const r = await l.boundingBox();

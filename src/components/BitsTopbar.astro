@@ -1,0 +1,297 @@
+---
+/**
+ * Site-local header: Bits is a personal experiment, a peer of Labs.
+ * Derived from the pinned wicked-web header; the shared package stays unchanged.
+ * Topbar.astro — fixed nav header. Canonical for the wicked-* family.
+ * CSS is is:global so the class names survive and the menu / theme
+ * scripts still match.
+ *
+ * Props (per-site):
+ *   pkg  — this product's package name (e.g. "wicked-garden"). With it the lockup becomes the
+ *          product path "Wicked Agile / <pkg>", three links: wickedagile.com, the lab
+ *          (LAB) and this product's site (its family manifest href; '/' when the manifest lists
+ *          no site for it). Omit it on the umbrella site, which keeps the lockup alone.
+ *   repo — GitHub URL the header's GitHub icon points at (this page's repo).
+ *
+ *   here — the two sites (DES-SITES-V2 §3.4): 'agile' (wickedagile.com: the Wicked Agile logo, linking to
+ *          the page top) or 'labs' (the lab, LAB: the path "Wicked Agile / labs", labs the current page;
+ *          with pkg, on the lab's page for that product, "Wicked Agile / <pkg>", the product current).
+ *          It switches to the two-site bar: 56 px tall; from 1024 px one row of the four icon links and the
+ *          theme switch; below that the labelled icon links go into the menu. Neither site's header carries
+ *          section links (the operator, 2026-11-03). Product sites pass pkg alone and keep their header as is.
+ *
+ * Wicked Labs (the flask button and its phone-menu row) links the lab (LAB in data/family.js);
+ * Media (the play button and its phone-menu row) links wicked bits (BITS).
+ */
+import { BITS, GH, LAB, href, product } from 'wicked-web/data/family.js';
+import Wordmark from 'wicked-web/components/Wordmark.astro';
+import FAMILY_JS from 'wicked-web/scripts/topbar-family.js?raw';
+
+const {
+  pkg = '',
+  repo = GH,
+  here = '',
+} = Astro.props;
+
+/* The two sites' props fail the build when they are wrong, rather than drawing a half-right header. */
+if (!['', 'agile', 'labs'].includes(here)) throw new Error(`Topbar: here is 'agile' or 'labs', not ${JSON.stringify(here)}`);
+if (here === 'agile' && pkg) throw new Error("Topbar: here='agile' has no product path; pkg goes with here='labs' or alone");
+/* the lab's page for a product (here='labs' with pkg): studio, crew, garden and estate have one */
+const labPage = here === 'labs' && pkg ? href(pkg, true) : '';
+if (labPage && labPage !== `${LAB}#/${pkg.startsWith('wicked-') ? pkg.slice(7) : pkg}`) throw new Error(`Topbar: the lab has no page for ${pkg}`);
+if (here === 'labs' && pkg && !labPage) throw new Error(`Topbar: ${pkg} is not in the family`);
+
+/* Single source for the Medium wordmark glyph — referenced by both the desktop
+   icon button and the mobile-menu row so the two paths can't drift. */
+const MEDIUM_GLYPH_PATH = 'M19.938 5.686L18.651 6.92a.376.376 0 0 0-.143.362v9.067a.376.376 0 0 0 .143.361l1.257 1.234v.271h-6.322v-.27l1.302-1.265c.128-.128.128-.165.128-.36V8.99l-3.62 9.195h-.49L6.69 8.99v6.163a.85.85 0 0 0 .233.707l1.694 2.054v.271H3.815v-.27L5.51 15.86a.82.82 0 0 0 .218-.707V8.027a.624.624 0 0 0-.203-.527L4.019 5.686v-.27h4.674l3.613 7.923 3.176-7.924h4.456v.271z';
+/* the play glyph: Media (wicked bits), on the desktop button and the mobile-menu row */
+const PLAY_GLYPH_PATH = 'M4 2.2v9.6a.5.5 0 0 0 .76.43l7.7-4.8a.5.5 0 0 0 0-.86l-7.7-4.8A.5.5 0 0 0 4 2.2z';
+/* the lab flask: Wicked Labs, on the desktop button and the mobile-menu row (stroked, so set as inner markup) */
+const FLASK_GLYPH = '<path d="M5 1.5h4"/><path d="M6 1.5V5.8L2.4 11.8A1 1 0 0 0 3.3 13.2h7.4A1 1 0 0 0 11.6 11.8L8 5.8V1.5"/><circle cx="6.2" cy="9.8" r=".5" fill="currentColor" stroke="none"/><circle cx="8.2" cy="11.4" r=".45" fill="currentColor" stroke="none"/>';
+const GITHUB_GLYPH_PATH = 'M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.02-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 012-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0016 8c0-4.42-3.58-8-8-8z';
+
+/* The product path's last crumb: this product's site home. It is the current page only on that home
+   (aria-current), not on the site's other pages (crew's article page). */
+const site = product(pkg);
+const home = site?.hasSite ? site.href : '/';
+const atHome = new URL(home, Astro.url).pathname === Astro.url.pathname;
+---
+
+<!-- TOPBAR -->
+{here ? (
+  <header class="topbar topbar--family">
+    <div class="topbar__inner">
+      {here === 'agile' ? (
+        <a href="#top" class="wordmark" aria-label="Wicked Agile, home"><Wordmark /></a>
+      ) : (
+        <nav class="crumbs" aria-label="Breadcrumb">
+          <ol>
+            <li><a href="https://wickedagile.com/" class="wordmark" aria-label="Wicked Agile"><Wordmark /></a></li>
+            <li><span class="crumb-sep" aria-hidden="true">/</span><a href={LAB} class="crumb" aria-current={pkg ? undefined : 'page'}>labs</a></li>
+            {pkg && <li><span class="crumb-sep" aria-hidden="true">/</span><a href={labPage} class="crumb" aria-current="page">{pkg}</a></li>}
+          </ol>
+        </nav>
+      )}
+      <nav class="family-nav" id="nav" aria-label="Main">
+        <a class="icon-btn family-ic" href={LAB} aria-label="Wicked Labs" title="wicked labs">
+          <svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" set:html={FLASK_GLYPH}></svg>
+          <span class="family-label"><svg class="family-glyph" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" set:html={FLASK_GLYPH}></svg>Wicked Labs</span>
+          <span class="family-tag">lab</span>
+        </a>
+        <a class="icon-btn family-ic" href={BITS} target="_blank" rel="noopener" aria-label="Media: wicked bits (opens in a new tab)" title="media">
+          <svg width="13" height="13" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true" focusable="false"><path d={PLAY_GLYPH_PATH}/></svg>
+          <span class="family-label"><svg class="family-glyph" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true" focusable="false"><path d={PLAY_GLYPH_PATH}/></svg>wicked bits</span>
+          <span class="family-tag">media ↗</span>
+        </a>
+        <a class="icon-btn family-ic" href="https://medium.com/@mike.parcewski" target="_blank" rel="noopener" aria-label="Medium (opens in a new tab)" title="writing">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d={MEDIUM_GLYPH_PATH}/></svg>
+          <span class="family-label"><svg class="family-glyph" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d={MEDIUM_GLYPH_PATH}/></svg>Medium</span>
+          <span class="family-tag">writing ↗</span>
+        </a>
+        <a class="icon-btn family-ic" href={repo} target="_blank" rel="noopener" aria-label="GitHub (opens in a new tab)" title="github">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false"><path d={GITHUB_GLYPH_PATH}/></svg>
+          <span class="family-label"><svg class="family-glyph" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false"><path d={GITHUB_GLYPH_PATH}/></svg>GitHub</span>
+          <span class="family-tag">github ↗</span>
+        </a>
+      </nav>
+      <button class="icon-btn family-btn" type="button" id="themeBtn" aria-label="Toggle theme">
+        <svg id="themeIcon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"></svg>
+      </button>
+      <button class="icon-btn menu-btn family-btn" type="button" id="menuBtn" aria-label="Menu" aria-expanded="false" aria-controls="nav">
+        <svg class="menu-ic menu-ic--bars" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" focusable="false"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        <svg class="menu-ic menu-ic--x" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" focusable="false"><line x1="5" y1="5" x2="19" y2="19"/><line x1="19" y1="5" x2="5" y2="19"/></svg>
+      </button>
+    </div>
+  </header>
+) : (
+<header class="topbar">
+  <div class="topbar__inner">
+    {pkg ? (
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <ol>
+          <li><a href="https://wickedagile.com/" class="wordmark" aria-label="Wicked Agile"><Wordmark /></a></li>
+          <li><span class="crumb-sep" aria-hidden="true">/</span><a href={home} class="crumb" aria-current={atHome ? 'page' : undefined}>{pkg}</a></li>
+        </ol>
+      </nav>
+    ) : (
+      <a href="https://wickedagile.com" class="wordmark" aria-label="Wicked Agile">
+        <!-- the lockup (Shoreline mark + Wave W lettering, packages/design-system/brand/), in currentColor -->
+        <Wordmark />
+      </a>
+    )}
+    <nav class="nav" aria-label="Links">
+      <a href={LAB} class="icon-btn nav-inline" aria-label="Wicked Labs" data-tip="wicked labs">
+        <svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={FLASK_GLYPH}></svg>
+      </a>
+      <a href={BITS} class="icon-btn nav-inline" aria-label="Media: wicked bits" data-tip="media">
+        <svg width="13" height="13" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><path d={PLAY_GLYPH_PATH}/></svg>
+      </a>
+      <a href="https://medium.com/@mike.parcewski" class="icon-btn nav-inline" target="_blank" rel="noopener" aria-label="Medium" data-tip="writing">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d={MEDIUM_GLYPH_PATH}/></svg>
+      </a>
+      <a class="icon-btn nav-inline" href={repo} target="_blank" rel="noopener" aria-label="GitHub" data-tip="github">
+        <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d={GITHUB_GLYPH_PATH}/></svg>
+      </a>
+      <button class="icon-btn" id="themeBtn" aria-label="Toggle theme" data-tip="toggle theme">
+        <svg id="themeIcon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></svg>
+      </button>
+      <button class="icon-btn menu-btn" id="menuBtn" aria-label="Menu" aria-expanded="false" aria-controls="mobileMenu">
+        <svg class="menu-ic menu-ic--bars" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        <svg class="menu-ic menu-ic--x" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="5" y1="5" x2="19" y2="19"/><line x1="19" y1="5" x2="5" y2="19"/></svg>
+      </button>
+    </nav>
+  </div>
+
+  <!-- MOBILE MENU — the expand version of the nav, phones only -->
+  <nav class="mobile-menu" id="mobileMenu" aria-label="Menu" hidden>
+    <a href={LAB} class="mm-item"><span class="mm-label"><svg class="mm-glyph" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={FLASK_GLYPH}></svg>Wicked Labs</span> <span class="dropdown-tag">lab ↗</span></a>
+    <div class="dropdown-divider"></div>
+    <a href={BITS} class="mm-item"><span class="mm-label"><svg class="mm-glyph" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><path d={PLAY_GLYPH_PATH}/></svg>wicked bits</span> <span class="dropdown-tag">media ↗</span></a>
+    <a href="https://medium.com/@mike.parcewski" target="_blank" rel="noopener" class="mm-item"><span class="mm-label"><svg class="mm-glyph" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={MEDIUM_GLYPH_PATH}/></svg>Medium</span> <span class="dropdown-tag">writing ↗</span></a>
+    <a href={repo} target="_blank" rel="noopener" class="mm-item"><span class="mm-label"><svg class="mm-glyph" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d={GITHUB_GLYPH_PATH}/></svg>GitHub</span> <span class="dropdown-tag">this repo ↗</span></a>
+  </nav>
+</header>
+)}
+
+<style is:global>
+/* TOPBAR */
+.topbar{position:fixed;top:0;left:0;right:0;z-index:200;height:var(--topbar-h);background:color-mix(in oklab,var(--surface-base) 92%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--hairline-strong)}
+.topbar__inner{display:flex;align-items:center;justify-content:space-between;height:100%;padding:0 clamp(16px,4vw,28px);max-width:1240px;margin:0 auto}
+/* the wordmark is drawn, not set: the Wordmark lockup (SVG, currentColor = the ink) at the site-header size */
+.wordmark{display:inline-flex;align-items:center;color:var(--ink);text-decoration:none}
+/* the product path (product sites): "Wicked Agile / <package>", three links in the text face.
+   margin-right:auto keeps it grouped on the left and pushes the nav to the right; the product name
+   is the one crumb that shrinks (ellipsis), so a long name can never push the icons (padding-right
+   keeps a gap before them even then). */
+.crumbs{margin-right:auto;min-width:0;padding-right:12px}
+.crumbs ol{display:flex;align-items:center;gap:8px;margin:0;padding:0;list-style:none;min-width:0}
+.crumbs li{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.crumbs li:last-child{flex-shrink:1;min-width:0}
+.crumbs .wordmark{flex-shrink:0;border-radius:4px;transition:opacity .15s}
+.crumbs .wordmark:hover{opacity:.72}
+.crumb-sep{font-family: var(--font-sans);font-weight: var(--weight-regular);font-size: var(--text-body);color:var(--faint)}
+.crumb{font-family: var(--font-sans);font-weight: var(--weight-strong);font-size: var(--text-body);color:var(--muted);text-decoration:none;white-space:nowrap;border-radius:4px;transition:color .15s}
+.crumb:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.crumbs li:last-child .crumb{min-width:0;overflow:hidden;text-overflow:ellipsis}
+/* phones: the full lockup + path + icons no longer fit, so the lockup keeps only its mark (the SVG
+   clipped in the gap between the mark, which ends at 124 of its units, and the lettering, which
+   starts at 166: 19.2 and 25.7 px at the header's 15.5 px cap), a 24 px wide target. The link and
+   its name stay. */
+@media(max-width:560px){.crumbs .wordmark{width:24px;overflow:hidden}}
+/* phones: the path's links are 44 px tall tap targets (wicked-web#58). line-height, not flex, so the
+   product name keeps its ellipsis. */
+@media(max-width:640px){.crumbs .wordmark{min-height:44px}.crumb{line-height:44px}}
+.nav{display:flex;align-items:center;gap:12px}
+[data-tip]{position:relative}
+[data-tip]::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);background:var(--surface-overlay);color:var(--ink);font-family: var(--font-sans);font-size: var(--text-caption);white-space:nowrap;padding:4px 9px;border-radius:5px;border:1px solid var(--hairline-strong);pointer-events:none;opacity:0;transition:opacity .18s;z-index:300}
+[data-tip]:hover::after{opacity:1}
+.icon-btn{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:999px;border:1px solid var(--hairline-strong);color:var(--ink);background:transparent;cursor:pointer;text-decoration:none;transition:border-color .25s var(--ease),color .25s var(--ease),background .25s var(--ease);padding:0;font-size:inherit;text-transform:none;flex-shrink:0}
+.icon-btn:hover{border-color:var(--accent);background:var(--accent);color:var(--accent-ink)}
+.icon-btn svg{display:block}
+.dropdown-divider{height:1px;background:var(--hairline);margin:4px 0}
+
+/* ── MOBILE EXPAND NAV (hamburger) ─────────────────────────────────────────
+   Desktop: inline icon cluster (.nav-inline) shows, hamburger + panel hidden.
+   Phones ≤640px: collapse Wicked Labs/Media/Medium/GitHub behind a hamburger; the
+   theme toggle stays inline. Prevents the right-edge clip on small screens. */
+.menu-btn{display:none}
+.menu-btn .menu-ic--x{display:none}
+.menu-btn[aria-expanded="true"] .menu-ic--bars{display:none}
+.menu-btn[aria-expanded="true"] .menu-ic--x{display:block}
+.mobile-menu{display:none}
+.mobile-menu .dropdown-divider{margin:6px 10px}
+.mm-item{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:46px;padding:11px 12px;border-radius:8px;color:var(--ink);font-family: var(--font-sans);font-weight: var(--weight-strong);font-size: var(--text-lead);text-decoration:none;transition:background .15s}
+.mm-item:hover,.mm-item:active{background:var(--accent-wash)}
+/* a long label truncates instead of overflowing the row */
+.mm-label{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* each row's small inline glyph (the flask, play, Medium and GitHub marks) so a row
+   reads as an identity instead of a bare word. Sized in em so it tracks the label
+   font and scales with any viewport clamp on the row text. */
+.mm-glyph{display:inline-block;width:.95em;height:.95em;margin-right:.5em;vertical-align:-.13em;opacity:.82;flex-shrink:0;transition:opacity .15s}
+.mm-item:hover .mm-glyph,.mm-item:active .mm-glyph{opacity:1}
+.mm-item .dropdown-tag{font-family: var(--font-sans);font-weight: var(--weight-regular);font-size: var(--text-caption);color:var(--faint);flex-shrink:0}
+@keyframes mm-in{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:640px){
+  .nav{gap:8px}
+  .nav-inline{display:none}
+  .menu-btn{display:inline-grid}
+  .mobile-menu:not([hidden]){display:block;position:fixed;top:var(--topbar-h);left:0;right:0;z-index:199;background:var(--surface);border-bottom:1px solid var(--hairline-strong);box-shadow:0 18px 48px -14px rgba(0,0,0,.7);padding:8px 14px calc(14px + env(safe-area-inset-bottom));max-height:calc(100svh - var(--topbar-h));overflow-y:auto;animation:mm-in .2s var(--ease)}
+}
+@media(prefers-reduced-motion:reduce){.mobile-menu:not([hidden]){animation:none}}
+
+/* ── THE TWO SITES (here="agile" | "labs", DES-SITES-V2 §3.4) ───────────────────────────────────────
+   Every rule is scoped to .topbar--family, so a product site's header is untouched. The bar is 56 px, not
+   64 (the sites' frames are built on 56), and the root learns it so a page's offsets follow (the bar's own
+   rule stands apart from the :root:has() one, so a browser without :has() still draws the bar right). One
+   grid for the family: the bar keeps the product bar's inner box (.topbar__inner, 1240 px with its gutters),
+   so the lockup sits where it does on every product site. The icon links and the theme switch are the
+   product bar's .icon-btn; the path is its .crumbs. */
+.topbar--family{--topbar-h:56px}
+:root:has(.topbar--family){--topbar-h:56px}
+.topbar--family .topbar__inner{justify-content:flex-start;gap:12px}
+.topbar--family .topbar__inner>.wordmark{margin-right:auto}
+.family-nav{display:flex;align-items:center;gap:2px}
+.family-ic{margin-left:10px}
+.family-ic:first-child{margin-left:0}
+.family-label,.family-tag{display:none}
+.family-glyph{display:inline-block;width:.95em;height:.95em;opacity:.82;flex-shrink:0}
+/* without script there is no theme switch and no menu; the script marks the bar .js */
+.topbar--family:not(.js) .family-btn{display:none}
+/* below a laptop the icons, labelled, go into the menu; the theme switch, then the menu button, as on the
+   product bar */
+@media(max-width:1023px){
+  .topbar--family.js .family-nav{display:none}
+  .topbar--family.js .menu-btn{display:inline-grid}
+  .topbar--family.js .family-nav.open{display:flex;position:absolute;top:100%;left:0;right:0;z-index:199;flex-direction:column;align-items:stretch;gap:0;max-height:calc(100svh - var(--topbar-h));overflow-y:auto;overscroll-behavior:contain;padding:8px 14px calc(14px + env(safe-area-inset-bottom));background:var(--surface);border-bottom:1px solid var(--hairline-strong);box-shadow:var(--shadow-overlay);animation:mm-in .2s var(--ease)}
+  .topbar--family .family-nav.open .family-ic{display:flex;align-items:center;min-height:46px;padding:11px 12px;border-radius:8px;color:var(--ink);font-family: var(--font-sans);font-weight: var(--weight-strong);font-size: var(--text-lead);background:transparent;transition:background .15s}
+  .topbar--family .family-nav.open .family-ic{justify-content:space-between;gap:12px;width:auto;height:auto;margin:0;border:0}
+  .topbar--family .family-nav.open .family-ic:hover{background:var(--accent-wash);color:var(--ink)}
+  .topbar--family .family-nav.open .family-ic>svg{display:none}
+  .topbar--family .family-nav.open .family-label{display:inline-flex;align-items:center;gap:.5em;min-width:0;white-space:nowrap}
+  .topbar--family .family-nav.open .family-tag{display:inline;font-weight: var(--weight-regular);font-size: var(--text-caption);color:var(--faint);flex-shrink:0}
+  /* without script there is no menu: both sites keep their four icon links in the bar, and on a narrow
+     window the lockup keeps its size while the links scroll sideways in their own row */
+  .topbar--family:not(.js) .crumbs,.topbar--family:not(.js) .crumbs li{flex-shrink:0}
+  .topbar--family:not(.js) .family-nav{min-width:0;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}
+}
+@media(max-width:760px){
+  .topbar--family .topbar__inner{gap:8px}
+  .topbar--family:not(.js) .family-ic{margin-left:4px}
+  .topbar--family:not(.js) .family-ic:first-child{margin-left:0}
+  /* the lockup and the path's links are 44 px tall tap targets (wicked-web#58) */
+  .topbar--family .wordmark{min-height:44px}
+  .topbar--family .crumb{line-height:44px}
+}
+@media(prefers-reduced-motion:reduce){.topbar--family.js .family-nav.open{animation:none}}
+</style>
+
+<script is:inline>
+(function () {
+  'use strict';
+
+  /* THEME */
+  var SUN = '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>';
+  var MOON = '<path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/>';
+  /* the stored choice is written only when the visitor clicks the toggle (key 'wa-theme-v3', read
+     by Base's no-flash init); loading a page never persists anything */
+  function setTheme(t,persist){t=t==='light'?'light':'dark';document.documentElement.setAttribute('data-theme',t);if(persist){try{localStorage.setItem('wa-theme-v3',t)}catch(e){}}var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',t==='light'?'#f5f5f4':'#121212');var ic=document.getElementById('themeIcon');if(ic)ic.innerHTML=t==='light'?MOON:SUN}
+  /* respect the no-flash init already on <html>, falling back to the stored choice, then dark */
+  var init=document.documentElement.getAttribute('data-theme');
+  if(!init){try{init=localStorage.getItem('wa-theme-v3')}catch(e){}}
+  setTheme(init||'dark',false);
+  var themeBtn=document.getElementById('themeBtn');
+  if(themeBtn)themeBtn.addEventListener('click',function(){setTheme(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark',true)});
+
+  /* MOBILE MENU (hamburger expand nav) */
+  (function(){
+    var mb=document.getElementById('menuBtn'),mm=document.getElementById('mobileMenu');
+    if(!mb||!mm)return;
+    function closeMenu(){mm.hidden=true;mb.setAttribute('aria-expanded','false')}
+    mb.addEventListener('click',function(e){e.stopPropagation();if(mm.hidden){mm.hidden=false;mb.setAttribute('aria-expanded','true')}else{closeMenu()}});
+    mm.addEventListener('click',function(e){e.stopPropagation()});
+    document.addEventListener('click',closeMenu);
+    document.addEventListener('keydown',function(e){if(e.key==='Escape')closeMenu()});
+    window.addEventListener('resize',function(){if(window.innerWidth>640)closeMenu()});
+  })();
+})();
+</script>{here && <script is:inline set:html={FAMILY_JS}></script>}

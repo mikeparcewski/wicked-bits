@@ -1,6 +1,6 @@
 # wicked bits
 
-Interactive pieces and media from Wicked Agile, at **https://bits.wickedagile.com/**
+Interactive experiments by Mike Parcewski, alongside Wicked Labs at his personal home, Wicked Agile. Published at **https://bits.wickedagile.com/**
 (see [the domain](#the-domain)).
 
 | Bit | Kind | Path |
@@ -77,3 +77,7 @@ domain, then add the TXT record it gives (`_github-pages-challenge-mikeparcewski
 
 Check the site with a cache-buster, since the Pages CDN lags about 10 minutes:
 `https://bits.wickedagile.com/?cb=1` and `https://bits.wickedagile.com/the-work-factory/?cb=1` serve 200.
+
+## Personal experiment navigation
+
+The site-local BitsTopbar and BitsFooter retain the pinned Wicked styles while linking Bits directly to Wicked Agile. Labs is a peer experiment, not a breadcrumb parent. The shared wicked-web package and product sites are unchanged.
