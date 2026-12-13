@@ -4,8 +4,8 @@
  * (src/data/bits.js). Each bit is served as-is from its folder under public/.
  */
 import Base from 'wicked-web/layouts/Base.astro';
-import Topbar from '../components/BitsTopbar.astro';
-import Footer from '../components/BitsFooter.astro';
+import Topbar from 'wicked-web/components/Topbar.astro';
+import Footer from 'wicked-web/components/Footer.astro';
 import { BITS } from '../data/bits.js';
 
 const REPO = 'https://github.com/mikeparcewski/wicked-bits';
@@ -19,7 +19,7 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
   favicon={`${base}favicon.svg`}
 >
   <!-- the family path "Wicked Agile / wicked-bits"; the last crumb is this site's home -->
-  <Topbar pkg="wicked-bits" repo={REPO} />
+  <Topbar pkg="wicked-bits" parent="agile" repo={REPO} />
   <main class="wrap bits">
     <h1 class="bits-title">wicked bits</h1>
     <p class="bits-intro">Interactive experiments by Mike Parcewski. Ideas to explore, play with, and occasionally break on purpose.</p>
@@ -37,7 +37,7 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
       ))}
     </ul>
   </main>
-  <Footer repo={REPO} />
+  <Footer overview repo={REPO} />
 </Base>
 
 <style>
