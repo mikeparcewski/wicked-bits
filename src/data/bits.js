@@ -7,6 +7,12 @@
  */
 export const BITS = [
   {
+    slug: 'the-answer',
+    kind: 'Interactive',
+    title: 'The Answer: every read was authorized',
+    desc: 'A factory is missing its targets. Three ordinary data products explain why, and together they reveal something else. A playable investigation of purpose-bound data, derived knowledge and earned authority.',
+  },
+  {
     slug: 'the-work-factory',
     kind: 'Interactive',
     title: 'The Work: the one-shift factory',

@@ -5,6 +5,7 @@ Interactive experiments by Mike Parcewski, alongside Wicked Labs at his personal
 
 | Bit | Kind | Path |
 |---|---|---|
+| The Answer: every read was authorized | Interactive | [`the-answer/`](https://bits.wickedagile.com/the-answer/) |
 | The Work: the one-shift factory | Interactive | [`the-work-factory/`](https://bits.wickedagile.com/the-work-factory/) |
 
 ## Post a bit
